@@ -1,0 +1,3 @@
+• Signal and WhatsApp greetings no longer need a phone number saved: the app opens with your message and you pick the chat
+• People with no number saved get Signal and WhatsApp buttons on their birthday card
+• Search results are no longer hidden behind the keyboard

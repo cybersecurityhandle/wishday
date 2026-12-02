@@ -107,7 +107,14 @@ private fun PersonForm(vm: WishdayViewModel, original: Person, isNew: Boolean, o
     // Feb 29 is always allowed; leap-year fallback is handled when celebrating.
     val maxDay = YearMonth.of(2000, month).lengthOfMonth()
     val dayValue = day.toIntOrNull()?.takeIf { it in 1..maxDay }
-    val needsPhone = channel != Channel.NONE && phone.isBlank()
+    // Only SMS needs a number: Signal and WhatsApp open their own share sheet when there isn't
+    // one, and you pick the recipient there.
+    val needsPhone = channel == Channel.SMS && phone.isBlank()
+    val pickInApp = if (phone.isNotBlank()) null else when (channel) {
+        Channel.SIGNAL -> SignalLauncher.appName(context)
+        Channel.WHATSAPP -> stringResource(R.string.whatsapp)
+        else -> null
+    }
     val valid = name.isNotBlank() && dayValue != null && (year.isBlank() || yearValue in 1800..2200) && !needsPhone
 
     fun current() = original.copy(
@@ -214,7 +221,11 @@ private fun PersonForm(vm: WishdayViewModel, original: Person, isNew: Boolean, o
                 value = phone, onValueChange = { phone = it },
                 label = { Text(stringResource(R.string.phone_number)) }, singleLine = true,
                 isError = needsPhone,
-                supportingText = if (needsPhone) ({ Text(stringResource(R.string.phone_needed)) }) else null,
+                supportingText = when {
+                    needsPhone -> ({ Text(stringResource(R.string.phone_needed)) })
+                    pickInApp != null -> ({ Text(stringResource(R.string.phone_optional_app, pickInApp)) })
+                    else -> null
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 trailingIcon = {
                     IconButton(onClick = ::pickContact) {

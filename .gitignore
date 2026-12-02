@@ -12,3 +12,9 @@ local.properties
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Birthday exports and database pulls: real people's data, never in the repo
+*.csv
+*.db
+*.db-wal
+*.db-shm

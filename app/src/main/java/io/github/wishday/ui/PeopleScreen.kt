@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -204,7 +205,8 @@ fun PeopleScreen(
         snackbarHost = { SnackbarHost(snackbar, Modifier.navigationBarsPadding()) },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.padding(padding).fillMaxSize(),
+            // imePadding so search results sit above the keyboard instead of behind it.
+            modifier = Modifier.padding(padding).fillMaxSize().imePadding(),
             contentPadding = PaddingValues(bottom = 112.dp), // clear the FAB and navigation bar
         ) {
             item {
@@ -521,13 +523,19 @@ private fun UpNextCard(
         }
         Row(Modifier.fillMaxWidth()) {
             val cell = Modifier.weight(1f)
-            if (phone != null) {
+            // Without a number these open their own share sheet, where you pick the chat, so
+            // they're worth offering whenever the app is there.
+            val signal = phone != null || SignalLauncher.isInstalled(context)
+            val whatsApp = WhatsAppLauncher.isInstalled(context)
+            if (signal) {
                 QuickApp(Icons.AutoMirrored.Filled.Chat, SignalLauncher.appName(context), cell) {
                     context.launch(vm.signalIntent(person))
                 }
-                if (WhatsAppLauncher.isInstalled(context)) {
-                    QuickApp(Icons.AutoMirrored.Filled.Chat, stringResource(R.string.whatsapp), cell) { context.launch(vm.whatsAppIntent(person)) }
-                }
+            }
+            if (whatsApp) {
+                QuickApp(Icons.AutoMirrored.Filled.Chat, stringResource(R.string.whatsapp), cell) { context.launch(vm.whatsAppIntent(person)) }
+            }
+            if (phone != null) {
                 QuickApp(Icons.Default.Sms, stringResource(R.string.quick_text), cell) {
                     context.launch(vm.quickMessage(person) { msg ->
                         Intent(Intent.ACTION_SENDTO, ("smsto:" + Uri.encode(phone)).toUri()).putExtra("sms_body", msg)
@@ -536,8 +544,7 @@ private fun UpNextCard(
                 QuickApp(Icons.Default.Call, stringResource(R.string.quick_call), cell) {
                     context.launch(Intent(Intent.ACTION_DIAL, ("tel:" + Uri.encode(phone)).toUri()))
                 }
-            }
-            if (phone == null) {
+            } else {
                 QuickApp(Icons.Default.PersonAdd, stringResource(R.string.quick_add_number), cell) { onAddNumber(person) }
             }
             QuickApp(Icons.Default.Share, stringResource(R.string.quick_share), cell) {
@@ -546,7 +553,8 @@ private fun UpNextCard(
                 })
             }
             // Keep buttons a sensible size when only a few are shown.
-            repeat((if (phone != null) 0 else 2)) { Spacer(cell) }
+            val shown = (if (signal) 1 else 0) + (if (whatsApp) 1 else 0) + (if (phone != null) 2 else 1) + 1
+            repeat((4 - shown).coerceAtLeast(0)) { Spacer(cell) }
         }
     }
 }

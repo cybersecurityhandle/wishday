@@ -188,7 +188,8 @@
     <string name="delete">Delete</string>
     <string name="year_optional">optional</string>
     <string name="phone_number">Phone number</string>
-    <string name="phone_needed">Needed to send messages</string>
+    <string name="phone_needed">Needed to send a text</string>
+    <string name="phone_optional_app">Optional — %1$s will ask who to send to</string>
     <string name="pick_from_contacts">Pick from contacts</string>
     <string name="gift_reminder">Gift reminder</string>
     <string name="gift_reminder_help">An extra heads-up ahead of time, so there\'s time to get something.</string>

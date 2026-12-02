@@ -187,7 +187,8 @@
     <string name="delete">Eliminar</string>
     <string name="year_optional">opcional</string>
     <string name="phone_number">Número de teléfono</string>
-    <string name="phone_needed">Necesario para enviar mensajes</string>
+    <string name="phone_needed">Necesario para enviar un SMS</string>
+    <string name="phone_optional_app">Opcional: %1$s te preguntará a quién enviarlo</string>
     <string name="pick_from_contacts">Elegir de los contactos</string>
     <string name="gift_reminder">Recordatorio de regalo</string>
     <string name="gift_reminder_help">Un aviso extra con antelación, para que haya tiempo de conseguir algo.</string>
